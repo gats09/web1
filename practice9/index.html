@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Практика 9 - Древовидное меню</title>
+  <style>
+    /* Базовые стили страницы */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f8;
+      padding: 50px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Стили меню */
+    .tree-menu {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Списки (вложенные уровни) */
+    .tree-menu ul {
+      list-style: none;
+      padding-left: 20px;
+      margin: 0;
+      display: none;
+      border-left: 2px solid #e0e0e0;
+      margin-left: 10px;
+    }
+
+    /* Корневой список всегда виден */
+    .tree-menu > ul {
+      display: block;
+      padding-left: 0;
+      border-left: none;
+      margin-left: 0;
+    }
+
+    /* Показываем вложенный список, если у родительского li есть класс open */
+    .tree-menu li.open > ul {
+      display: block;
+    }
+
+    /* Стили для заголовков пунктов */
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 15px;
+      margin: 5px 0;
+      cursor: pointer;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 500;
+      color: #333;
+      transition: background 0.2s;
+      user-select: none;
+    }
+
+    .menu-item:hover {
+      background-color: #f0f0f0;
+      color: #2b59ff;
+    }
+
+    /* Стрелочка */
+    .arrow {
+      font-size: 12px;
+      color: #999;
+      transition: transform 0.3s ease;
+    }
+
+    /* Поворот стрелочки при открытии */
+    li.open > .menu-item .arrow {
+      transform: rotate(90deg);
+      color: #2b59ff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Контейнер, в который JS будет рендерить меню -->
+  <nav class="tree-menu" id="menu-container"></nav>
+
+  <script>
+    // 1. ПРИДУМЫВАЕМ СТРУКТУРУ ДАННЫХ
+    // Массив объектов. У каждого есть title (название) и необязательный children (дети).
+    const menuData = [
+      {
+        title: "Услуги",
+        children: [
+          { 
+            title: "Разработка сайтов", 
+            children: [
+              { title: "Лендинги" },
+              { title: "Интернет-магазины" }
+            ] 
+          },
+          { 
+            title: "Мобильные приложения", 
+            children: [
+              { title: "iOS" },
+              { title: "Android" }
+            ] 
+          },
+          { title: "UI/UX Дизайн" }
+        ]
+      },
+      {
+        title: "О компании",
+        children: [
+          { title: "Наша команда" },
+          { title: "Контакты" }
+        ]
+      },
+      { title: "Портфолио" }
+    ];
+
+    // 2. РЕКУРСИВНАЯ ФУНКЦИЯ ДЛЯ СБОРКИ HTML
+    function renderMenu(items) {
+      // Начинаем список
+      let html = '<ul>';
+      
+      // Перебираем каждый элемент массива
+      items.forEach(item => {
+        html += '<li>';
+        
+        // Проверяем, есть ли у элемента дети
+        const hasChildren = item.children && item.children.length > 0;
+        
+        // Создаем заголовок пункта меню
+        html += `<div class="menu-item">`;
+        html += item.title;
+        // Если есть дети, добавляем стрелочку
+        if (hasChildren) {
+          html += `<span class="arrow">▶</span>`;
+        }
+        html += `</div>`;
+        
+        // РЕКУРСИЯ: Если есть дети, вызываем эту же функцию renderMenu для них
+        if (hasChildren) {
+          html += renderMenu(item.children);
+        }
+        
+        html += '</li>';
+      });
+      
+      html += '</ul>';
+      return html;
+    }
+
+    // Находим контейнер на странице
+    const menuContainer = document.getElementById('menu-container');
+    
+    // Вставляем сгенерированный HTML в контейнер
+    menuContainer.innerHTML = renderMenu(menuData);
+
+    // 3.ДЕЛЕГИРОВАНИЕ
+    menuContainer.addEventListener('click', function(event) {
+      
+      // Находим ближайший элемент с классом .menu-item (на который кликнули)
+      const clickedItem = event.target.closest('.menu-item');
+      
+      // Если кликнули мимо пункта меню, ничего не делаем
+      if (!clickedItem) return;
+
+      // Находим родительский <li> для этого пункта
+      const parentLi = clickedItem.parentElement;
+
+      // Проверяем, есть ли у него вложенный список <ul>
+      if (parentLi.querySelector('ul')) {
+        // Если есть — переключаем класс 'open' (добавляем, если нет; убираем, если есть)
+        parentLi.classList.toggle('open');
+      }
+    });
+  </script>
+</body>
+</html>
